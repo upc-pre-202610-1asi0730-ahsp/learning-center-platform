@@ -19,16 +19,23 @@ public class RequestAuthorizationMiddleware(RequestDelegate next)
      * It validates a token is included in the request header and that the token is valid.
      * If the token is valid then it sets the user in HttpContext.Items["User"].
      */
+    
+    /*AHSP: Se quito el Cancelacion en este metodo y se reemplazo: CancelationToken por context.RequestAborted */
     public async Task InvokeAsync(
         HttpContext context,
         IUserQueryService userQueryService,
-        ITokenService tokenService,
-        CancellationToken cancellationToken)
+        ITokenService tokenService)
     {
         Console.WriteLine("Entering InvokeAsync");
         // skip authorization if endpoint is decorated with [AllowAnonymous] attribute
+        
         var allowAnonymous = context.Request.HttpContext.GetEndpoint()!.Metadata
             .Any(m => m.GetType() == typeof(AllowAnonymousAttribute));
+        
+        //var endpoint = context.GetEndpoint();
+        //var allowAnonymous = endpoint?.Metadata
+        //    .Any(m => m.GetType() == typeof(AllowAnonymousAttribute)) ?? false;
+        
         Console.WriteLine($"Allow Anonymous is {allowAnonymous}");
         if (allowAnonymous)
         {
@@ -57,7 +64,8 @@ public class RequestAuthorizationMiddleware(RequestDelegate next)
 
         // set user in HttpContext.Items["User"]
 
-        var user = await userQueryService.Handle(getUserByIdQuery, cancellationToken);
+        //var user = await userQueryService.Handle(getUserByIdQuery, cancellationToken);
+        var user = await userQueryService.Handle(getUserByIdQuery, context.RequestAborted);
         Console.WriteLine("Successful authorization. Updating Context...");
         context.Items["User"] = user;
         Console.WriteLine("Continuing with Middleware Pipeline");

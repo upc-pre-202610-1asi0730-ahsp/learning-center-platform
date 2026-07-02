@@ -51,7 +51,7 @@ public class CategoriesController(
         );
     }
 
-    [HttpPost]
+    [HttpPost] 
     [SwaggerOperation(
         Summary = "Create a new category",
         Description = "Create a new category",

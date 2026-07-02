@@ -138,7 +138,7 @@ builder.Services.AddSwaggerGen(options =>
         Scheme = "bearer"
     });
     options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
-        { [new OpenApiSecuritySchemeReference("bearer", document)] = [] });
+        { [new OpenApiSecuritySchemeReference("Bearer" , document)] = [] });
     options.EnableAnnotations();
 });
 
@@ -212,6 +212,8 @@ if (app.Environment.IsDevelopment())
 
 // Apply CORS Policy
 app.UseCors("AllowAllPolicy");
+
+app.UseRouting();
 
 // Add Authorization Middleware to Pipeline
 app.UseRequestAuthorization();
